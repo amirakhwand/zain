@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Duel · Zainle Games</title>
+  <meta name="description" content="A quick word-tile match against the computer or a friend. A new one every day.">
+  <meta property="og:title" content="Duel · Zainle Games">
+  <meta property="og:description" content="A quick word-tile match against the computer or a friend.">
+  <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
+  <link rel="stylesheet" href="/games/common.css?v=2">
+  <style>
+    .d-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 440px; } .d-score div { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; border-radius: 10px; background: var(--panel); border: 2px solid transparent; font-size: 14px; } .d-score b { font-size: 22px; font-variant-numeric: tabular-nums; } .d-score .on { border-color: var(--accent); } .d-score .won { border-color: var(--green); }
+    .d-board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; width: min(100%, 46svh, 440px); background: var(--line); padding: 3px; border-radius: 8px; flex: none; }
+    .d-sq { position: relative; aspect-ratio: 1; border: 0; border-radius: 4px; padding: 0; background: var(--bg); font-size: clamp(9px, 1.35svh, 12px); font-weight: 700; color: #1a1a1f; display: grid; place-items: center; min-width: 0; line-height: 1; }
+    .d-sq.b2L { background: #bfe0d2; } .d-sq.b3L { background: #7fbfe0; } .d-sq.b2W { background: #f5cf8e; } .d-sq.b3W { background: #eba3a3; }
+    .d-sq.tile { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); } .d-sq.tile b { font-size: clamp(15px, 2.7svh, 23px); } .d-sq.tile small { position: absolute; right: 7%; bottom: 7%; font-size: clamp(7px, 1.1svh, 10px); font-weight: 600; }
+    .d-sq.last { box-shadow: inset 0 0 0 2px var(--accent); } .d-sq.new, .d-sq.sel { background: var(--g1); color: #1a1a1f; }
+    .d-sq.cur { box-shadow: inset 0 0 0 3px var(--accent); color: transparent; } .d-sq.cur::after { content: "→"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent); font-size: 18px; font-weight: 900; } .d-sq.cur.down::after { content: "↓"; }
+    .d-rack { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: min(100%, 330px); min-height: 48px; } .d-rack .out { opacity: .2; } .d-rack .d-sq b { font-size: 24px; } .d-rack .d-sq small { font-size: 10px; }
+    .d-foot { font-size: 13px; color: var(--muted); }
+    .d-hide .d-rack { visibility: hidden; } #dlg-hand::backdrop { background: var(--bg); }
+    .zg-main { padding: 10px 16px; } .zg-wrap { gap: 9px; } .d-score div { padding: 3px 14px; } #modes button { white-space: nowrap; }
+    @media (max-width: 420px) { #modes button { padding: 6px 12px; font-size: 13px; } .zg-btns { gap: 5px; } .zg-btns .zg-btn.small { padding: 7px 11px; font-size: 13px; } .d-rack { width: min(100%, 300px); } }
+    @media (max-width: 350px) { .zg-btns .zg-btn.small { padding: 6px 8px; font-size: 12px; } .zg-btns { gap: 4px; flex-wrap: nowrap; } }
+  </style>
+</head>
+<body>
+  <main class="zg-main">
+    <div class="zg-wrap">
+      <div class="zg-levels" id="modes"><button data-m="daily">Daily vs. computer</button><button data-m="friend">With a friend</button></div>
+      <div class="d-score"><div id="p0"><span></span><b></b></div><div id="p1"><span></span><b></b></div></div>
+      <p class="zg-sub" id="say" aria-live="polite"></p>
+      <div class="d-board" id="board" role="group" aria-label="Board"></div>
+      <div class="d-rack" id="rack" role="group" aria-label="Your tiles"></div>
+      <div class="zg-btns">
+        <button class="zg-btn small" id="mix">Shuffle</button><button class="zg-btn small" id="recall">Recall</button><button class="zg-btn small" id="swap">Swap</button><button class="zg-btn small" id="pass">Pass</button><button class="zg-btn small primary" id="play">Play</button><button class="zg-btn small primary hidden" id="again">New game</button>
+      </div>
+      <span class="d-foot" id="bag"></span>
+    </div>
+  </main>
+
+  <dialog id="dlg-help">
+    <h2>How to play Duel</h2>
+    <p>Take turns making words. The higher score wins.</p>
+    <ul>
+      <li>Tap a tile, then tap a square. Tap a placed tile to take it back. Or tap a square first and then your letters in order. Tap the square again to go down instead.</li>
+      <li>The first word covers the star. After that, every word must connect to the board, and everything it touches must spell a word too.</li>
+      <li>Colored squares multiply a letter (<b>L</b>) or a whole word (<b>W</b>) when you first cover them.</li>
+      <li>Use all six tiles at once for 20 extra points.</li>
+      <li>The game ends when someone runs out of tiles. Leftover tiles are subtracted.</li>
+    </ul>
+    <p class="zg-small">Everyone gets the same tiles in the daily game. The computer sticks to everyday words. <b>With a friend</b> is for passing one phone back and forth, and doesn't count in your stats.</p>
+  </dialog>
+
+  <dialog id="dlg-swap">
+    <h2>Swap tiles</h2>
+    <p>Pick the tiles to trade in. This uses your turn.</p>
+    <div class="d-rack" id="swap-rack"></div>
+    <div class="zg-btns" style="margin-top:14px"><button class="zg-btn primary" id="swap-go">Swap</button></div>
+  </dialog>
+
+  <dialog id="dlg-hand">
+    <h2><span id="hand-who"></span>, you're up</h2>
+    <p id="hand-last"></p>
+    <p>Pass the phone over, then tap when you're ready to see your tiles.</p>
+    <div class="zg-btns"><button class="zg-btn primary" id="hand-go">Show my tiles</button></div>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <div class="zg-result" id="result"></div>
+    <h3>Daily statistics</h3>
+    <div id="stats"></div>
+    <p class="zg-countdown">Next Duel in <b id="countdown">--:--:--</b></p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
+  <script src="/games/data/dictionary.js?v=1"></script>
+  <script src="/games/data/duel-words.js?v=1"></script>
+  <script src="/games/duel/engine.js?v=1"></script>
+  <script src="/games/duel/duel.js?v=1"></script>
+</body>
+</html>

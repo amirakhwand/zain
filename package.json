@@ -8,7 +8,11 @@
     "generate": "node scripts/generate.mjs",
     "start": "npx --yes serve public -l 8080",
     "test": "node scripts/verify.mjs",
-    "build:games": "node scripts/build-games.mjs"
+    "build:games": "node scripts/build-games.mjs",
+    "build:crosswords": "node scripts/build-crosswords.mjs",
+    "build:acrostic": "node scripts/build-acrostic.mjs",
+    "build:words": "node scripts/build-words.mjs",
+    "build:sudoku": "node scripts/build-sudoku.mjs"
   },
   "devDependencies": {
     "wordlist-english": "1.2.1"

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Sudoku · Zainle Games</title>
+  <meta name="description" content="Easy, medium and hard Sudoku. A new one every day.">
+  <meta property="og:title" content="Sudoku · Zainle Games">
+  <meta property="og:description" content="Easy, medium and hard Sudoku.">
+  <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
+  <link rel="stylesheet" href="/games/common.css?v=2">
+  <style>
+    .s-grid { display: grid; grid-template-columns: repeat(9, 1fr); width: min(100%, 52svh, 460px); aspect-ratio: 1; border: 2px solid var(--ink); background: var(--tile-border); gap: 1px; flex: none; }
+    .s-cell { border: 0; border-radius: 0; padding: 0; background: var(--bg); font-size: clamp(16px, 3.2svh, 26px); font-weight: 500; color: var(--accent); display: grid; place-items: center; min-width: 0; min-height: 0; line-height: 1; font-variant-numeric: tabular-nums; }
+    .s-cell.r { box-shadow: 1.5px 0 0 var(--ink); } .s-cell.b { box-shadow: 0 1.5px 0 var(--ink); } .s-cell.r.b { box-shadow: 1.5px 0 0 var(--ink), 0 1.5px 0 var(--ink); }
+    .s-cell.given { color: var(--ink); font-weight: 800; }
+    .s-cell.peer { background: var(--panel); } .s-cell.same { background: var(--accent-soft); } .s-cell.cur { background: var(--g1); color: #1a1a1f; }
+    .s-cell.bad { color: #d64545; text-decoration: underline wavy; text-underline-offset: 3px; }
+    .s-notes { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 100%; height: 100%; padding: 4%; }
+    .s-notes i { font-style: normal; font-size: clamp(8px, 1.35svh, 12px); font-weight: 600; color: var(--muted); display: grid; place-items: center; line-height: 1; }
+    .s-notes i.hot { color: var(--accent); font-weight: 900; } .s-cell.cur .s-notes i { color: #1a1a1f; }
+    .s-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; width: min(100%, 460px); }
+    .s-num { border: 0; border-radius: 8px; background: var(--key); color: var(--key-ink); height: clamp(48px, 7.5svh, 58px); padding: 0; line-height: 1.1; }
+    .s-num b { display: block; font-size: 22px; } .s-num small { font-size: 11px; opacity: .75; display: block; min-height: 12px; }
+    .s-num:disabled { opacity: .3; cursor: default; }
+  </style>
+</head>
+<body>
+  <main class="zg-main">
+    <div class="zg-wrap">
+      <div class="zg-levels" id="levels"><button data-l="easy">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button></div>
+      <div class="s-grid" id="grid" role="group" aria-label="Sudoku grid"></div>
+      <div class="s-pad" id="pad"></div>
+      <div class="zg-btns">
+        <button class="zg-btn small" id="notes" aria-pressed="false">Notes</button>
+        <button class="zg-btn small" id="auto">Fill notes</button>
+        <button class="zg-btn small" id="erase">Erase</button>
+        <button class="zg-btn small" id="undo">Undo</button>
+        <button class="zg-btn small" id="check">Check</button>
+        <button class="zg-btn small" id="hint">Hint</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="dlg-help">
+    <h2>How to play Sudoku</h2>
+    <p>Fill the grid so every row, every column and every 3×3 box has the numbers 1 to 9, once each.</p>
+    <ul>
+      <li>Tap a square, then a number. Tap the same number again to remove it.</li>
+      <li><b>Notes</b> jots small numbers in a square. <b>Fill notes</b> writes every number that still fits.</li>
+      <li>Repeated numbers turn red. <b>Check</b> marks wrong numbers and <b>Hint</b> fills one square.</li>
+      <li>On a keyboard: arrow keys move, N switches notes, U is undo.</li>
+    </ul>
+    <p class="zg-small">Every puzzle has one answer and never needs guessing. The clock runs while the puzzle is on screen. Tap it to pause. Only solves without Check or Hint count toward your best and average time.</p>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <div class="zg-result" id="result"></div>
+    <h3 id="stats-title">Statistics</h3>
+    <div id="stats"></div>
+    <p class="zg-countdown">New puzzles in <b id="countdown">--:--:--</b></p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
+  <script src="/games/data/sudoku.js?v=1"></script>
+  <script src="/games/sudoku/sudoku.js?v=1"></script>
+</body>
+</html>

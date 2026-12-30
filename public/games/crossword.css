@@ -1,0 +1,64 @@
+/* Crosswords: Mini, Midi, Maxi, Mega */
+.x-main { padding-top: 12px; gap: 16px; }
+.x-play { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; align-items: center; flex: none; }
+.x-large .x-play { max-width: 660px; }
+.x-bar { width: 100%; display: flex; justify-content: center; gap: 8px; }
+.x-bar .zg-btn { white-space: nowrap; }
+/* 400px is roughly the header, toolbar, clue bar and keyboard on a phone. */
+.x-scroll { --g: min(100%, max(250px, 100svh - 400px), 420px); width: var(--g); aspect-ratio: 1; flex: none; }
+.x-midi .x-scroll { --g: min(100%, max(290px, 100svh - 400px), 440px); }
+.x-large .x-scroll { --g: min(100%, max(520px, 100svh - 400px), 640px); }
+.x-grid { display: grid; grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 2px solid var(--ink); background: var(--tile-filled); gap: 1px; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.x-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg); cursor: pointer; font-size: calc(100cqw / var(--n) * .6); font-weight: 700; line-height: 1; }
+.x-cell.block { background: var(--ink); cursor: default; }
+:root[data-theme="dark"] .x-cell.block { background: #08080b; }
+:root[data-theme="dark"] .x-grid { border-color: var(--tile-filled); background: var(--tile-border); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .x-cell.block { background: #08080b; }
+  :root:not([data-theme="light"]) .x-grid { border-color: var(--tile-filled); background: var(--tile-border); }
+}
+.x-cell.word { background: var(--accent-soft); }
+.x-cell.cur { background: var(--g1); color: #1a1a1f; }
+.x-cell .num { position: absolute; top: 4%; left: 6%; font-size: max(7px, min(11px, calc(100cqw / var(--n) * .3))); font-weight: 600; color: var(--muted); }
+.x-cell.cur .num { color: #1a1a1f; }
+.x-large .x-cell .ch { transform: translateY(12%); }
+.x-cell.pencil { color: var(--muted); font-weight: 500; font-style: italic; }
+.x-cell.right { color: var(--accent); }
+.x-cell.cur.right { color: #1a1a1f; }
+.x-cell.wrong { color: #d64545; }
+.x-cell.wrong::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 47%, #d64545 47%, #d64545 53%, transparent 53%); }
+.x-cell.revealed::before { content: ""; position: absolute; top: 0; right: 0; border-left: calc(100cqw / var(--n) * .28) solid transparent; border-top: calc(100cqw / var(--n) * .28) solid var(--accent); }
+.x-cell.done { color: var(--green); cursor: default; }
+.x-cell.wave:not(.block) { animation: x-wave .5s both; }
+@keyframes x-wave { 0% { background: var(--bg); } 45% { background: var(--g2); transform: scale(1.06); } 100% { background: var(--bg); } }
+@media (prefers-reduced-motion: reduce) { .x-cell.wave:not(.block) { animation: none; } }
+.x-clue { width: 100%; display: flex; align-items: stretch; gap: 6px; background: var(--accent-soft); border-radius: 10px; min-height: 56px; flex: none; }
+.x-clue button { border: 0; background: transparent; font-size: 24px; padding: 0 14px; color: var(--muted); }
+body > .x-clue { border-radius: 0; max-width: none; } /* pinned above the keyboard on phones */
+.x-clue p { flex: 1; margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; line-height: 1.3; padding: 8px 0; }
+.x-clue b { color: var(--accent); white-space: nowrap; font-size: 14px; }
+.x-lists { width: 100%; max-width: 520px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 14px; }
+.x-lists h2 { margin: 0; padding: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); position: sticky; top: 0; background: var(--bg); }
+.x-lists ol { margin: 0; padding: 0; list-style: none; }
+.x-lists li { padding: 5px 6px; border-radius: 6px; cursor: pointer; line-height: 1.3; display: grid; grid-template-columns: 24px 1fr; gap: 4px; border-left: 3px solid transparent; }
+.x-lists li.on { background: var(--accent-soft); }
+.x-lists li.also { border-left-color: var(--accent); }
+.x-lists li.full { color: var(--muted); }
+.x-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Phones: optional zoom for the big grids; the grid scrolls in its own box */
+.x-zoomed .x-scroll { width: 100%; aspect-ratio: auto; height: max(230px, 100svh - 390px); overflow: auto; border: 1px solid var(--line); overscroll-behavior: contain; }
+.x-zoomed .x-grid { width: calc(var(--n) * 30px); }
+
+/* Desktop: clues beside the grid, no on-screen keyboard */
+@media (min-width: 900px) {
+  .x-main { flex-direction: row; align-items: flex-start; justify-content: center; gap: 28px; }
+  .x-lists { height: 100%; max-width: 560px; }
+  .x-lists section { overflow-y: auto; max-height: 100%; min-height: 0; position: relative; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  #keyboard { display: none; }
+  .x-scroll, .x-midi .x-scroll { --g: min(100%, calc(100svh - 230px), 420px); }
+  .x-large .x-scroll { --g: min(100%, calc(100svh - 230px), 680px); }
+  .x-large .x-play { max-width: 680px; }
+}

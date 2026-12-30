@@ -9,12 +9,8 @@
   <meta property="og:description" content="Place every domino so each region follows its rule.">
   <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
-  <link rel="stylesheet" href="/games/common.css?v=1">
+  <link rel="stylesheet" href="/games/common.css?v=2">
   <style>
-    .d-levels { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 999px; }
-    .d-levels button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); }
-    .d-levels button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 0 rgba(0,0,0,.12); }
-    .d-levels button.solved::after { content: " ✓"; color: var(--green); }
     .d-board { position: relative; touch-action: manipulation; margin: 6px 0; }
     .d-cell { position: absolute; border-radius: 4px; cursor: pointer; }
     .d-badge { position: absolute; z-index: 3; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; font-weight: 800; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--ink); color: var(--ink); transform: translate(-30%, -30%); pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -38,7 +34,7 @@
 <body>
   <main class="zg-main">
     <div class="zg-wrap">
-      <div class="d-levels" id="levels">
+      <div class="zg-levels" id="levels">
         <button data-l="easy">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button>
       </div>
       <div class="d-board" id="board"></div>
@@ -60,19 +56,19 @@
       <li><b>=</b> means every square in the region shows the same number. <b>≠</b> means they're all different.</li>
       <li>Squares with no badge can hold anything.</li>
     </ul>
-    <p class="zg-small">Each puzzle has exactly one answer. New easy, medium and hard boards every day.</p>
+    <p class="zg-small">Each puzzle has exactly one answer. New easy, medium and hard boards every day. The clock runs while the puzzle is on screen. Tap it to pause.</p>
   </dialog>
 
   <dialog id="dlg-stats">
     <div class="zg-result" id="result"></div>
-    <h3>Statistics</h3>
+    <h3 id="stats-title">Statistics</h3>
     <div id="stats"></div>
     <div class="zg-btns" style="margin-top:14px"><button class="zg-btn small" id="giveup">Show solution</button></div>
     <p class="zg-countdown">New boards in <b id="countdown">--:--:--</b></p>
   </dialog>
 
-  <script src="/games/common.js?v=1"></script>
+  <script src="/games/common.js?v=2"></script>
   <script src="/games/data/domino.js?v=1"></script>
-  <script src="/games/domino/domino.js?v=1"></script>
+  <script src="/games/domino/domino.js?v=2"></script>
 </body>
 </html>

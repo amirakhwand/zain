@@ -1,26 +1,59 @@
 # Zainle: The Official Zain Safavi Games
 
 The site opens on a landing page (`public/index.html`) listing every game, with
-each player's progress for the day. Every game has a new puzzle at the player's
-local midnight, saves progress in the browser, tracks stats and streaks, has
-light and dark mode, and shares a spoiler-free result.
+the player's progress for the day and a **Your stats** table. Puzzles change at
+the player's local midnight, save progress in the browser, track stats, streaks
+and speed, have light and dark mode, and share a spoiler-free result.
 
 | Game | Path | What you do | Puzzles |
 |---|---|---|---|
-| **Zainle** | `/zainle/` | Word ladder: change one letter at a time to reach ZAIN | 1,460 days, generated |
-| **Quads** | `/games/quads/` | Sort 16 words into 4 groups | 120 hand-written puzzles |
-| **Threads** | `/games/threads/` | Find themed words snaking through a 6×8 grid | 40 hand-written themes, 730 generated boards |
-| **Comb** | `/games/comb/` | Make words from 7 letters using the center one | 730 days, generated |
-| **Mini** | `/games/mini/` | 5×5 crossword | 120 generated grids with hand-written clues |
-| **Domino** | `/games/domino/` | Place dominoes so every region's rule holds | 365 days × easy/medium/hard, each proven to have one answer |
+| **Zainle** | `/zainle/` | Word ladder: change one letter at a time to reach ZAIN | 1,460 days |
+| **Mini** | `/games/mini/` | 5×5 crossword | 120 days |
+| **Midi** | `/games/midi/` | 9×9 crossword | 365 days |
+| **Maxi** | `/games/maxi/` | 15×15 crossword | 180 days |
+| **Mega** | `/games/mega/` | 21×21 crossword, **new every Sunday** | 60 weeks |
+| **Acrostic** | `/games/acrostic/` | Clue answers fill in a hidden saying | 69 days |
+| **Quads** | `/games/quads/` | Sort 16 words into 4 groups | 120 days, hand-written |
+| **Threads** | `/games/threads/` | Find themed words snaking through a 6×8 grid | 730 days |
+| **Comb** | `/games/comb/` | Make words from 7 letters using the center one | 730 days |
+| **Orbit** | `/games/orbit/` | Chain words across three rings to use all 12 letters | 365 days, each possible in two words |
+| **Duel** | `/games/duel/` | Word-tile match against the computer, or a friend on the same phone | Endless (made from the date) |
+| **Sudoku** | `/games/sudoku/` | Easy, medium and hard | 365 days × 3, one answer each, no guessing |
+| **Domino** | `/games/domino/` | Place dominoes so every region's rule holds | 365 days × 3, one answer each |
+| **Facets** | `/games/facets/` | Match layered patterns in one long chain | Endless (made from the date) |
 
-All of these are original games with their own names, words, clues and art.
+After its last puzzle, a schedule starts again from the first one. All of these
+are original games with their own names, words, clues and art.
 
-Puzzle data: `npm run build:games` (writes `public/games/data/*.js`; Threads
-takes a few minutes, `SKIP_THREADS=1` skips it). Hand-written content lives in
-`scripts/content/` (Quads puzzles, Threads themes, Mini clues). Mini grids come
-from `node scripts/mini-fill.mjs`. Shared code and styles:
-`public/games/common.js` and `common.css`.
+### Speed
+
+Every game has a clock under its title. It runs only while the puzzle is on
+screen (not in a hidden tab, or with a dialog open), and tapping it pauses. Each
+game's stats show this puzzle's time, the best and the average. Only wins count,
+and solves that used Check, Reveal or Hint are left out of best and average.
+Comb times how fast you reach the Brilliant rank. The code is `ZG.clock` and
+`ZG.stats` in `public/games/common.js`.
+
+### Changing the puzzles
+
+| Command | What it rebuilds |
+|---|---|
+| `npm test` | Checks every scheduled puzzle in every game |
+| `npm run build:crosswords` | Midi, Maxi, Mega from the grids and clues in `scripts/content/` |
+| `npm run build:acrostic` | Acrostic, from `scripts/content/acrostic.txt` |
+| `npm run build:words` | Shared dictionary, Orbit, and the words Duel's computer knows |
+| `npm run build:sudoku` | Sudoku |
+| `npm run build:games` | Quads, Threads, Comb, Mini, Domino (Threads takes minutes; `SKIP_THREADS=1` skips it) |
+
+- **Edit a crossword clue:** change its line in `scripts/content/crossword-clues.txt`
+  (one per line; ` | ` separates alternative clues), then `npm run build:crosswords`.
+- **Add more grids:** `node scripts/crossword-fill.mjs midi 400` (or `maxi`, `mega`)
+  adds grids after the existing ones, using only words that have a clue. Then
+  rebuild. The daily order of existing puzzles doesn't change.
+- **Make Mega daily:** remove `period: 7` for `mega` in
+  `scripts/build-crosswords.mjs` and in `ZG.GAMES` in `public/games/common.js`.
+
+When you change a file, bump its `?v=` in the pages that load it.
 
 ---
 

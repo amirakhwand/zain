@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Zainle: The Official Zain Safavi Game</title>
-  <meta name="description" content="Daily word and logic puzzles: Zainle, Quads, Threads, Comb, Mini and Domino.">
+  <title>Zainle: The Official Zain Safavi Games</title>
+  <meta name="description" content="Daily puzzles: Zainle, four sizes of crossword, Quads, Threads, Comb, Orbit, Duel, Acrostic, Sudoku, Domino and Facets.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zainle">
   <meta property="og:title" content="Zainle: The Official Zain Safavi Game">
@@ -18,7 +18,7 @@
   <meta name="twitter:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
   <meta name="apple-mobile-web-app-title" content="Zainle">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
-  <link rel="stylesheet" href="/games/common.css?v=1">
+  <link rel="stylesheet" href="/games/common.css?v=2">
   <style>
     body { overflow: auto; height: auto; min-height: 100dvh; display: block; }
     .hub { max-width: 980px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -27,7 +27,13 @@
     .hub-brand .zg-mark { width: 46px; height: 46px; border-radius: 12px; font-size: 28px; }
     .hub-brand h1 { margin: 0; font-size: clamp(28px, 7vw, 40px); font-weight: 900; letter-spacing: -.01em; line-height: 1; }
     .hub-brand p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
-    .hub-date { margin: 26px 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+    .hub-today { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 26px 0 14px; }
+    .hub-prog { flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+    .meter { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .meter i { display: block; height: 100%; background: var(--green); transition: width .3s; }
+    .hub-sec { margin: 28px 0 12px; font-size: 20px; }
+    .hub-stats { width: min(640px, calc(100% - 24px)); } .hub-table { overflow-x: auto; }
+    .hub-stats table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .hub-stats th, .hub-stats td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .hub-stats th:first-child { text-align: left; } .hub-stats thead th { font-size: 12px; color: var(--muted); } .hub-stats td[colspan] { text-align: left; white-space: normal; }
+    .hub-date { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
     .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
     .card { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; transition: transform .12s, box-shadow .12s, border-color .12s; min-width: 0; }
     .card:hover, .card:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .08); border-color: var(--tile-filled); outline: none; }
@@ -35,7 +41,7 @@
     .card .art { width: 76px; height: 76px; border-radius: 14px; display: grid; place-items: center; background: var(--panel); }
     .card.feature .art { width: 96px; height: 96px; background: var(--surface); }
     .card .art svg { width: 70%; height: 70%; }
-    .card h2 { margin: 0; font-size: 20px; }
+    .card h3 { margin: 0; font-size: 20px; } .card h3 em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--panel); border-radius: 6px; padding: 2px 6px; vertical-align: 3px; margin-left: 4px; }
     .card p { margin: 3px 0 8px; color: var(--muted); font-size: 14px; line-height: 1.35; }
     .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 5px 12px; background: var(--ink); color: var(--bg); }
     .pill.prog { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
@@ -55,61 +61,136 @@
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>
       </button>
     </div>
-    <div class="hub-date" id="date">Today's puzzles</div>
+    <div class="hub-today">
+      <div class="hub-date" id="date">Today's puzzles</div>
+      <div class="hub-prog"><span id="count"></span><div class="meter" aria-hidden="true"><i id="meter"></i></div></div>
+      <button class="zg-btn small" id="open-stats">Your stats</button>
+    </div>
 
     <div class="hub-grid">
-      <a class="card feature" href="/zainle/" data-game="zainle">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g font-family="Arial Black,Arial" font-weight="900" font-size="11" text-anchor="middle"><rect x="4" y="4" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="17" y="4" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="4" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="43" y="4" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="4" y="24" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="17" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="43" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="4" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="17" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="43" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><g fill="#fff"><text x="9.5" y="53.5">Z</text><text x="22.5" y="53.5">A</text><text x="35.5" y="53.5">I</text><text x="48.5" y="53.5">N</text></g></g></svg></span>
-        <div><h2>Zainle</h2><p>The original. Change one letter at a time until you reach ZAIN.</p><span class="pill" data-status>Play</span></div>
-      </a>
-      <a class="card" href="/games/quads/" data-game="quads">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="22" height="22" rx="4" fill="#f2c94c"/><rect x="32" y="6" width="22" height="22" rx="4" fill="#6fcf97"/><rect x="6" y="32" width="22" height="22" rx="4" fill="#8ab4f8"/><rect x="32" y="32" width="22" height="22" rx="4" fill="#c39bf0"/></svg></span>
-        <div><h2>Quads</h2><p>Sort 16 words into four hidden groups.</p><span class="pill" data-status>Play</span></div>
-      </a>
-      <a class="card" href="/games/threads/" data-game="threads">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><polyline points="12,12 30,12 30,30 48,30 48,48" fill="none" stroke="#8ab4f8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#8ab4f8"><circle cx="12" cy="12" r="7"/><circle cx="30" cy="12" r="7"/><circle cx="30" cy="30" r="7"/><circle cx="48" cy="30" r="7"/><circle cx="48" cy="48" r="7"/></g><g fill="#7d7b88"><circle cx="12" cy="30" r="3"/><circle cx="12" cy="48" r="3"/><circle cx="30" cy="48" r="3"/><circle cx="48" cy="12" r="3"/></g></svg></span>
-        <div><h2>Threads</h2><p>Find the themed words snaking through the grid.</p><span class="pill" data-status>Play</span></div>
-      </a>
-      <a class="card" href="/games/comb/" data-game="comb">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(30 30)"><polygon points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0" fill="#6c4fd1"/><g fill="#d6d5dd"><polygon transform="translate(0 -31) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(27 -15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(27 15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(0 31) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(-27 15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(-27 -15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/></g></g></svg></span>
-        <div><h2>Comb</h2><p>How many words can you make from 7 letters?</p><span class="pill" data-status>Play</span></div>
-      </a>
-      <a class="card" href="/games/mini/" data-game="mini">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" fill="none" stroke="#7d7b88" stroke-width="2.5"/><g stroke="#7d7b88" stroke-width="1.5"><line x1="15" y1="5" x2="15" y2="55"/><line x1="25" y1="5" x2="25" y2="55"/><line x1="35" y1="5" x2="35" y2="55"/><line x1="45" y1="5" x2="45" y2="55"/><line x1="5" y1="15" x2="55" y2="15"/><line x1="5" y1="25" x2="55" y2="25"/><line x1="5" y1="35" x2="55" y2="35"/><line x1="5" y1="45" x2="55" y2="45"/></g><rect x="5" y="5" width="10" height="10" fill="#1a1a1f"/><rect x="45" y="45" width="10" height="10" fill="#1a1a1f"/><rect x="15" y="25" width="40" height="10" fill="#f2c94c" opacity=".7"/></svg></span>
-        <div><h2>Mini</h2><p>A bite-sized crossword you can finish over coffee.</p><span class="pill" data-status>Play</span></div>
-      </a>
-      <a class="card" href="/games/domino/" data-game="domino">
-        <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="17" width="44" height="26" rx="5" fill="#fff" stroke="#1a1a1f" stroke-width="2.5"/><line x1="30" y1="19" x2="30" y2="41" stroke="#bbb" stroke-width="1.5"/><g fill="#1a1a1f"><circle cx="15" cy="23" r="2.6"/><circle cx="19" cy="30" r="2.6"/><circle cx="23" cy="37" r="2.6"/><circle cx="37" cy="23" r="2.6"/><circle cx="45" cy="23" r="2.6"/><circle cx="37" cy="37" r="2.6"/><circle cx="45" cy="37" r="2.6"/></g></svg></span>
-        <div><h2>Domino</h2><p>Place every domino so each region follows its rule.</p><span class="pill" data-status>Play</span></div>
-      </a>
+        <a class="card feature" href="/zainle/" data-game="zainle">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g font-family="Arial Black,Arial" font-weight="900" font-size="11" text-anchor="middle"><rect x="4" y="4" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="17" y="4" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="4" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="43" y="4" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="4" y="24" width="11" height="11" rx="2" fill="#7d7b88"/><rect x="17" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="43" y="24" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="4" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="17" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="30" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><rect x="43" y="44" width="11" height="11" rx="2" fill="#3f9f62"/><g fill="#fff"><text x="9.5" y="53.5">Z</text><text x="22.5" y="53.5">A</text><text x="35.5" y="53.5">I</text><text x="48.5" y="53.5">N</text></g></g></svg></span>
+          <div><h3>Zainle</h3><p>The original. Change one letter at a time until you reach ZAIN.</p><span class="pill" data-status>Play</span></div>
+        </a>
     </div>
+    <section>
+      <h2 class="hub-sec">Crosswords</h2>
+      <div class="hub-grid">
+        <a class="card" href="/games/mini/" data-game="mini">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" fill="none" stroke="#7d7b88" stroke-width="2.5"/><g stroke="#7d7b88" stroke-width="1.5"><line x1="15" y1="5" x2="15" y2="55"/><line x1="25" y1="5" x2="25" y2="55"/><line x1="35" y1="5" x2="35" y2="55"/><line x1="45" y1="5" x2="45" y2="55"/><line x1="5" y1="15" x2="55" y2="15"/><line x1="5" y1="25" x2="55" y2="25"/><line x1="5" y1="35" x2="55" y2="35"/><line x1="5" y1="45" x2="55" y2="45"/></g><rect x="5" y="5" width="10" height="10" fill="#1a1a1f"/><rect x="45" y="45" width="10" height="10" fill="#1a1a1f"/><rect x="15" y="25" width="40" height="10" fill="#f2c94c" opacity=".7"/></svg></span>
+          <div><h3>Mini <em>5×5</em></h3><p>A bite-sized crossword you can finish over coffee.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/midi/" data-game="midi">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" fill="#fff" stroke="#7d7b88" stroke-width="2.5"/><rect x="5.0" y="21.7" width="38.9" height="5.6" fill="#f2c94c"/><rect x="21.7" y="5.0" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="5.0" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="32.8" y="5.0" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="10.6" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="16.1" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="43.9" y="21.7" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="49.4" y="21.7" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="5.0" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="10.6" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="16.1" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="38.3" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="43.9" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="49.4" y="27.2" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="5.0" y="32.8" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="10.6" y="32.8" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="38.3" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="43.9" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="21.7" y="49.4" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="27.2" y="49.4" width="5.6" height="5.6" fill="#1a1a1f"/><rect x="32.8" y="49.4" width="5.6" height="5.6" fill="#1a1a1f"/><path d="M10.6 5v50M5 10.6h50M16.1 5v50M5 16.1h50M21.7 5v50M5 21.7h50M27.2 5v50M5 27.2h50M32.8 5v50M5 32.8h50M38.3 5v50M5 38.3h50M43.9 5v50M5 43.9h50M49.4 5v50M5 49.4h50" stroke="#7d7b88" stroke-width="0.8"/></svg></span>
+          <div><h3>Midi <em>9×9</em></h3><p>A step up: more clues, still one sitting.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/maxi/" data-game="maxi">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" fill="#fff" stroke="#7d7b88" stroke-width="2.5"/><rect x="5.0" y="41.7" width="23.3" height="3.3" fill="#f2c94c"/><rect x="18.3" y="5.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="35.0" y="5.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="5.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="8.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="8.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="11.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="11.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="15.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="5.0" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="8.3" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="11.7" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="31.7" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="35.0" y="18.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="21.7" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="25.0" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="45.0" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="48.3" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="51.7" y="21.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="21.7" y="25.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="41.7" y="25.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="15.0" y="28.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="28.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="28.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="41.7" y="28.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="15.0" y="31.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="35.0" y="31.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="5.0" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="8.3" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="11.7" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="31.7" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="35.0" y="35.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="21.7" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="25.0" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="45.0" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="48.3" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="51.7" y="38.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="28.3" y="41.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="45.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="45.0" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="48.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="48.3" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="18.3" y="51.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="21.7" y="51.7" width="3.3" height="3.3" fill="#1a1a1f"/><rect x="38.3" y="51.7" width="3.3" height="3.3" fill="#1a1a1f"/><path d="M8.3 5v50M5 8.3h50M11.7 5v50M5 11.7h50M15.0 5v50M5 15.0h50M18.3 5v50M5 18.3h50M21.7 5v50M5 21.7h50M25.0 5v50M5 25.0h50M28.3 5v50M5 28.3h50M31.7 5v50M5 31.7h50M35.0 5v50M5 35.0h50M38.3 5v50M5 38.3h50M41.7 5v50M5 41.7h50M45.0 5v50M5 45.0h50M48.3 5v50M5 48.3h50M51.7 5v50M5 51.7h50" stroke="#7d7b88" stroke-width="0.5"/></svg></span>
+          <div><h3>Maxi <em>15×15</em></h3><p>The full-size daily crossword.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/mega/" data-game="mega">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" fill="#fff" stroke="#7d7b88" stroke-width="2.5"/><rect x="12.1" y="21.7" width="14.3" height="2.4" fill="#f2c94c"/><rect x="14.5" y="5.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="5.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="5.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="5.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="7.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="7.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="7.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="9.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="9.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="9.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="5.0" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="7.4" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="24.0" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="36.0" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="38.3" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="50.2" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="52.6" y="12.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="19.3" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="21.7" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="33.6" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="45.5" y="14.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="12.1" y="16.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="16.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="16.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="12.1" y="19.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="19.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="19.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="19.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="5.0" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="7.4" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="9.8" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="21.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="24.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="19.3" y="24.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="33.6" y="24.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="45.5" y="24.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="19.3" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="33.6" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="36.0" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="47.9" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="50.2" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="52.6" y="26.4" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="28.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="24.0" y="28.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="33.6" y="28.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="28.8" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="5.0" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="7.4" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="9.8" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="21.7" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="24.0" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="38.3" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="31.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="12.1" y="33.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="24.0" y="33.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="38.3" y="33.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="33.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="47.9" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="50.2" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="52.6" y="36.0" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="38.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="38.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="38.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="45.5" y="38.3" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="40.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="28.8" y="40.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="45.5" y="40.7" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="12.1" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="24.0" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="26.4" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="36.0" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="38.3" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="40.7" y="43.1" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="5.0" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="7.4" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="19.3" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="21.7" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="33.6" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="50.2" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="52.6" y="45.5" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="47.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="47.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="47.9" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="50.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="50.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="50.2" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="14.5" y="52.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="16.9" y="52.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="31.2" y="52.6" width="2.4" height="2.4" fill="#1a1a1f"/><rect x="43.1" y="52.6" width="2.4" height="2.4" fill="#1a1a1f"/><path d="M7.4 5v50M5 7.4h50M9.8 5v50M5 9.8h50M12.1 5v50M5 12.1h50M14.5 5v50M5 14.5h50M16.9 5v50M5 16.9h50M19.3 5v50M5 19.3h50M21.7 5v50M5 21.7h50M24.0 5v50M5 24.0h50M26.4 5v50M5 26.4h50M28.8 5v50M5 28.8h50M31.2 5v50M5 31.2h50M33.6 5v50M5 33.6h50M36.0 5v50M5 36.0h50M38.3 5v50M5 38.3h50M40.7 5v50M5 40.7h50M43.1 5v50M5 43.1h50M45.5 5v50M5 45.5h50M47.9 5v50M5 47.9h50M50.2 5v50M5 50.2h50M52.6 5v50M5 52.6h50" stroke="#7d7b88" stroke-width="0.5"/></svg></span>
+          <div><h3>Mega <em>21×21</em></h3><p>The giant one. A new grid every Sunday, all week to solve it.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/acrostic/" data-game="acrostic">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="#fff" stroke="#7d7b88" stroke-width="2"><rect x="5" y="6" width="10" height="10" rx="1.5"/><rect x="17" y="6" width="10" height="10" rx="1.5"/><rect x="29" y="6" width="10" height="10" rx="1.5"/><rect x="45" y="6" width="10" height="10" rx="1.5"/><rect x="5" y="40" width="10" height="10" rx="1.5"/><rect x="17" y="40" width="10" height="10" rx="1.5"/><rect x="29" y="40" width="10" height="10" rx="1.5"/><rect x="41" y="40" width="10" height="10" rx="1.5"/></g><g fill="#c39bf0" stroke="#7d7b88" stroke-width="2"><rect x="29" y="6" width="10" height="10" rx="1.5"/><rect x="17" y="40" width="10" height="10" rx="1.5"/></g><path d="M34 18c0 12-12 8-12 20" fill="none" stroke="#6c4fd1" stroke-width="2.5" stroke-dasharray="3 3"/></svg></span>
+          <div><h3>Acrostic</h3><p>Answer clues to uncover a hidden saying.</p><span class="pill" data-status>Play</span></div>
+        </a>
+      </div>
+    </section>
+    <section>
+      <h2 class="hub-sec">Word games</h2>
+      <div class="hub-grid">
+        <a class="card" href="/games/quads/" data-game="quads">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="6" y="6" width="22" height="22" rx="4" fill="#f2c94c"/><rect x="32" y="6" width="22" height="22" rx="4" fill="#6fcf97"/><rect x="6" y="32" width="22" height="22" rx="4" fill="#8ab4f8"/><rect x="32" y="32" width="22" height="22" rx="4" fill="#c39bf0"/></svg></span>
+          <div><h3>Quads</h3><p>Sort 16 words into four hidden groups.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/threads/" data-game="threads">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><polyline points="12,12 30,12 30,30 48,30 48,48" fill="none" stroke="#8ab4f8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g fill="#8ab4f8"><circle cx="12" cy="12" r="7"/><circle cx="30" cy="12" r="7"/><circle cx="30" cy="30" r="7"/><circle cx="48" cy="30" r="7"/><circle cx="48" cy="48" r="7"/></g><g fill="#7d7b88"><circle cx="12" cy="30" r="3"/><circle cx="12" cy="48" r="3"/><circle cx="30" cy="48" r="3"/><circle cx="48" cy="12" r="3"/></g></svg></span>
+          <div><h3>Threads</h3><p>Find the themed words snaking through the grid.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/comb/" data-game="comb">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(30 30) scale(.7)"><polygon points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0" fill="#6c4fd1"/><g fill="#d6d5dd"><polygon transform="translate(0 -31) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(27 -15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(27 15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(0 31) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(-27 15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/><polygon transform="translate(-27 -15.5) scale(.55)" points="-9,-16 9,-16 18,0 9,16 -9,16 -18,0"/></g></g></svg></span>
+          <div><h3>Comb</h3><p>How many words can you make from 7 letters?</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/orbit/" data-game="orbit">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke-width="2"><circle cx="30" cy="30" r="10" stroke="#f2c94c"/><circle cx="30" cy="30" r="18" stroke="#6fcf97"/><circle cx="30" cy="30" r="26" stroke="#8ab4f8"/></g><circle cx="30" cy="30" r="4" fill="#d9a520"/><path d="M37 23L14 38 52 44" fill="none" stroke="#6c4fd1" stroke-width="2.5"/><circle cx="37" cy="23" r="5" fill="#f2c94c"/><circle cx="14" cy="38" r="5" fill="#6fcf97"/><circle cx="52" cy="44" r="5" fill="#8ab4f8"/></svg></span>
+          <div><h3>Orbit</h3><p>Hop between rings and use all 12 letters.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/duel/" data-game="duel">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g font-family="Arial" font-weight="900" font-size="12" text-anchor="middle"><g fill="#ece7fb" stroke="#6c4fd1" stroke-width="1.5"><rect x="4" y="23" width="16" height="16" rx="3"/><rect x="22" y="23" width="16" height="16" rx="3"/><rect x="40" y="23" width="16" height="16" rx="3"/></g><g fill="#f2c94c" stroke="#8a6d10" stroke-width="1.5"><rect x="22" y="5" width="16" height="16" rx="3"/><rect x="22" y="41" width="16" height="16" rx="3"/></g><g fill="#1a1a1f"><text x="12" y="35.500">W</text><text x="30" y="35.500">I</text><text x="48" y="35.500">N</text><text x="30" y="17.500">B</text><text x="30" y="53.500">G</text></g></g></svg></span>
+          <div><h3>Duel</h3><p>A quick word-tile match against the computer or a friend.</p><span class="pill" data-status>Play</span></div>
+        </a>
+      </div>
+    </section>
+    <section>
+      <h2 class="hub-sec">Logic and patterns</h2>
+      <div class="hub-grid">
+        <a class="card" href="/games/sudoku/" data-game="sudoku">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="5" y="5" width="50" height="50" rx="3" fill="#fff" stroke="#1a1a1f" stroke-width="2.5"/><path d="M21.700 5v50M38.300 5v50M5 21.700h50M5 38.300h50" stroke="#7d7b88" stroke-width="1.5"/><g font-family="Arial" font-weight="800" font-size="12" text-anchor="middle" fill="#1a1a1f"><text x="13.300" y="17.500">7</text><text x="46.700" y="17.500">2</text><text x="30" y="34.300" fill="#6c4fd1">4</text><text x="13.300" y="51">1</text><text x="46.700" y="51">9</text></g></svg></span>
+          <div><h3>Sudoku</h3><p>Easy, medium and hard, and never any guessing.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/domino/" data-game="domino">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="17" width="44" height="26" rx="5" fill="#fff" stroke="#1a1a1f" stroke-width="2.5"/><line x1="30" y1="19" x2="30" y2="41" stroke="#bbb" stroke-width="1.5"/><g fill="#1a1a1f"><circle cx="15" cy="23" r="2.6"/><circle cx="19" cy="30" r="2.6"/><circle cx="23" cy="37" r="2.6"/><circle cx="37" cy="23" r="2.6"/><circle cx="45" cy="23" r="2.6"/><circle cx="37" cy="37" r="2.6"/><circle cx="45" cy="37" r="2.6"/></g></svg></span>
+          <div><h3>Domino</h3><p>Place every domino so each region follows its rule.</p><span class="pill" data-status>Play</span></div>
+        </a>
+        <a class="card" href="/games/facets/" data-game="facets">
+          <span class="art"><svg viewBox="0 0 60 60" aria-hidden="true"><g><rect x="4" y="4" width="25" height="25" rx="4" fill="#f3efe6"/><path d="M4 4h25L4 29z" fill="#2a9d8f"/><circle cx="16.500" cy="16.500" r="7" fill="none" stroke="#e76f51" stroke-width="3"/><rect x="31" y="4" width="25" height="25" rx="4" fill="#f3efe6"/><path d="M43.500 6L54 16.500 43.500 27 33 16.500z" fill="none" stroke="#264653" stroke-width="3"/><circle cx="43.500" cy="16.500" r="4" fill="#e9c46a"/><rect x="4" y="31" width="25" height="25" rx="4" fill="#f3efe6"/><path d="M4 31h6v25H4zM14 31h6v25h-6zM24 31h5v25h-5z" fill="#f4a261"/><rect x="31" y="31" width="25" height="25" rx="4" fill="#f3efe6"/><circle cx="43.500" cy="43.500" r="7" fill="none" stroke="#e76f51" stroke-width="3"/><path d="M43.500 39.500l3.500 6.500h-7z" fill="#264653"/></g></svg></span>
+          <div><h3>Facets</h3><p>Match layered patterns in one long chain.</p><span class="pill" data-status>Play</span></div>
+        </a>
+      </div>
+    </section>
 
     <p class="hub-foot">New puzzles every day at midnight, your time.<br>Made for Zain Safavi, because all the other games were boring.</p>
   </main>
 
-  <script src="/games/common.js?v=1"></script>
+  <dialog class="zg-modal hub-stats" id="dlg-all">
+    <button class="zg-close" id="close-stats" aria-label="Close">×</button>
+    <h2>Your stats</h2>
+    <div class="hub-table"><table>
+      <thead><tr><th>Game</th><th>Played</th><th>Win %</th><th>Streak</th><th>Best time</th><th>Average</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="zg-small">Times count wins without check, reveal or hints from the menu. Stats are saved only in this browser.</p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
   <script>
     (() => {
-      const S = ZG.store, day = (launch) => ZG.dayIndex(launch) + 1;
-      document.getElementById("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-      const NEW = "2026-11-21";
-      const status = {
-        zainle: () => { const s = S.get("zainle-daily", null); if (!s || s.n !== day("2026-11-05")) return ["Play"]; return s.done ? (s.gaveUp ? ["Answer shown", "prog"] : ["Solved ✓", "done"]) : s.ladder && s.ladder.length > 1 ? ["Continue", "prog"] : ["Play"]; },
-        quads: () => { const s = S.get("zg-quads", null); if (!s || s.n !== day(NEW)) return ["Play"]; return s.done ? (s.won ? ["Solved ✓", "done"] : ["Groups shown", "prog"]) : s.guesses.length ? [`${s.solved.length} of 4 groups`, "prog"] : ["Play"]; },
-        threads: () => { const s = S.get("zg-threads", null); if (!s || s.n !== day(NEW)) return ["Play"]; return s.done ? ["Solved ✓", "done"] : s.found.length ? [`${s.found.length} words found`, "prog"] : ["Play"]; },
-        comb: () => { const s = S.get("zg-comb", null); if (!s || s.n !== day(NEW) || !s.found.length) return ["Play"]; return s.top ? [`${s.found.length} words ✓`, "done"] : [`${s.found.length} words found`, "prog"]; },
-        mini: () => { const s = S.get("zg-mini", null); if (!s || s.n !== day(NEW)) return ["Play"]; return s.done ? [`Solved in ${Math.floor(s.secs / 60)}:${String(s.secs % 60).padStart(2, "0")} ✓`, "done"] : s.fill.some(Boolean) ? ["Continue", "prog"] : ["Play"]; },
-        domino: () => { const s = S.get("zg-domino", null); if (!s || s.n !== day(NEW)) return ["Play"]; const k = ["easy", "medium", "hard"].filter((l) => s[l] && s[l].done && !s[l].gaveUp).length; return k === 3 ? ["All 3 solved ✓", "done"] : k ? [`${k} of 3 solved`, "prog"] : ["Play"]; },
+      const $ = (id) => document.getElementById(id), S = ZG.store;
+      const paint = () => {
+        $("date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        let done = 0;
+        ZG.GAMES.forEach((g) => {
+          const [text, cls] = ZG.statusOf(g), p = document.querySelector(`[data-game="${g.id}"] [data-status]`);
+          p.textContent = text; p.className = "pill" + (cls ? " " + cls : ""); if (cls === "done") done++;
+        });
+        $("count").textContent = done === ZG.GAMES.length ? "All done. See you tomorrow!" : `${done} of ${ZG.GAMES.length} finished`;
+        $("meter").style.width = (done / ZG.GAMES.length) * 100 + "%";
       };
-      const paint = () => document.querySelectorAll(".card").forEach((c) => {
-        const [text, cls] = status[c.dataset.game]();
-        const p = c.querySelector("[data-status]"); p.textContent = text; p.className = "pill" + (cls ? " " + cls : "");
-      });
-      paint();
+      const row = (name, s, streak) => {
+        const t = s.time, tr = document.createElement("tr"), wins = s.wins ?? s.solved ?? 0;
+        [name, s.played, s.played ? Math.round((wins / s.played) * 100) + "%" : "–", streak, t ? ZG.fmt(t.best) : "–", t ? ZG.fmt(t.sum / t.n) : "–"].forEach((x, i) => { const c = document.createElement(i ? "td" : "th"); if (!i) c.scope = "row"; c.textContent = x; tr.append(c); });
+        return tr;
+      };
+      const showStats = () => {
+        const rows = [];
+        ZG.GAMES.forEach((g) => {
+          const n = ZG.puzzleNo(g);
+          if (g.id === "zainle") { const s = S.get("zainle-stats", null); if (s && s.played) rows.push(row("Zainle", s, s.lastSolved !== null && s.lastSolved < n - 1 ? 0 : s.streak)); return; }
+          (g.stats || [[g.id, ""]]).forEach(([id, lv]) => { const s = ZG.stats.load(id, n); if (s.played) rows.push(row(g.name + (lv ? " · " + lv : ""), s, s.streak)); });
+        });
+        const none = document.createElement("tr"); none.innerHTML = '<td colspan="6">Finish a puzzle and your stats will show up here.</td>';
+        $("rows").replaceChildren(...(rows.length ? rows : [none])); ZG.open("dlg-all");
+      };
+      ZG.releaseFocus();
+      paint(); setInterval(paint, 30000);
       window.addEventListener("pageshow", paint);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
+      $("open-stats").onclick = showStats; $("close-stats").onclick = () => ZG.close("dlg-all");
+      $("dlg-all").addEventListener("click", (e) => { if (e.target === $("dlg-all")) ZG.close("dlg-all"); });
       const dark = matchMedia("(prefers-color-scheme: dark)");
-      document.getElementById("theme").onclick = () => { const cur = document.documentElement.dataset.theme || (dark.matches ? "dark" : "light"); const n = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; S.set("zainle-theme", n); };
+      $("theme").onclick = () => { const cur = document.documentElement.dataset.theme || (dark.matches ? "dark" : "light"), n = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; S.set("zainle-theme", n); };
       ZG.track("visit");
     })();
   </script>

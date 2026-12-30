@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Acrostic · Zainle Games</title>
+  <meta name="description" content="Answer clues to uncover a hidden saying. A new one every day.">
+  <meta property="og:title" content="Acrostic · Zainle Games">
+  <meta property="og:description" content="Answer clues to uncover a hidden saying.">
+  <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
+  <link rel="stylesheet" href="/games/common.css?v=2">
+  <style>
+    .a-wrap { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 14px; }
+    .a-saying { background: var(--panel); border-radius: 12px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center; position: sticky; top: -16px; z-index: 4; }
+    .a-word { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+    .a-word i { font-style: normal; font-weight: 800; font-size: 20px; }
+    .a-cell { width: 27px; height: 36px; border: 1.5px solid var(--tile-border); border-radius: 5px; background: var(--bg); padding: 0; display: grid; grid-template-rows: 11px 1fr; place-items: center; font-weight: 800; font-size: 17px; line-height: 1; }
+    .a-cell small { font-size: 8.5px; font-weight: 600; color: var(--muted); }
+    .a-cell.mate { background: var(--accent-soft); }
+    .a-cell.cur { background: color-mix(in srgb, var(--g1) 45%, var(--bg)); } .a-cell.cur.main { background: var(--g1); color: #1a1a1f; border-color: var(--ink); } .a-cell.cur.main small { color: #1a1a1f; }
+    .a-cell.bad { color: #d64545; border-color: #d64545; } .a-cell.shown { color: var(--accent); } .a-cell.done { color: var(--green); }
+    .a-cell.first { border-width: 2.5px; }
+    .a-clues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px 20px; }
+    .a-clues li { padding: 8px; border-radius: 10px; } .a-clues li.on { background: var(--panel); } .a-clues li.full .a-clue { color: var(--muted); }
+    .a-clue { display: flex; gap: 8px; font-size: 15px; margin-bottom: 6px; cursor: pointer; line-height: 1.3; } .a-clue b { color: var(--accent); }
+    .a-bar { display: flex; align-items: stretch; background: var(--accent-soft); min-height: 46px; flex: none; }
+    .a-bar button { border: 0; background: transparent; font-size: 24px; padding: 0 16px; color: var(--muted); }
+    .a-bar p { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 16px; line-height: 1.25; padding: 6px 0; } .a-bar p b { color: var(--accent); }
+    .a-quote { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+    @media (max-width: 560px) { .a-cell { width: 23px; height: 32px; font-size: 15px; } .a-saying { gap: 6px 10px; padding: 8px; } .a-word { gap: 2px; } }
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) { #keyboard { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="zg-main">
+    <div class="a-wrap">
+      <div class="a-saying" id="saying" role="group" aria-label="The hidden saying"></div>
+      <div class="zg-btns"><button class="zg-btn small" id="check">Check</button><button class="zg-btn small" id="reveal">Reveal answer</button></div>
+      <ol class="a-clues" id="clues"></ol>
+    </div>
+  </main>
+  <div class="a-bar"><button id="prev" aria-label="Previous clue">‹</button><p id="bar" aria-live="polite"></p><button id="next" aria-label="Next clue">›</button></div>
+  <div id="keyboard"></div>
+
+  <dialog id="dlg-help">
+    <h2>How to play Acrostic</h2>
+    <p>Answer the clues to uncover a hidden saying.</p>
+    <ul>
+      <li>Every square in a clue's answer is linked to one square of the saying. Type a letter in either place and it appears in both.</li>
+      <li>So work both ways: once you can guess a word in the saying, its letters help with the clues.</li>
+      <li>The first letters of the answers, read from top to bottom, spell a bonus word.</li>
+      <li><b>Check</b> marks wrong letters. <b>Reveal answer</b> fills in the current clue.</li>
+    </ul>
+    <p class="zg-small">The clock runs while the puzzle is on screen. Tap it to pause. Only solves without help count toward your best and average time. A new Acrostic comes out every day at midnight.</p>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <div class="zg-result" id="result"></div>
+    <h3>Statistics</h3>
+    <div id="stats"></div>
+    <p class="zg-countdown">Next Acrostic in <b id="countdown">--:--:--</b></p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
+  <script src="/games/data/acrostic.js?v=1"></script>
+  <script src="/games/acrostic/acrostic.js?v=1"></script>
+</body>
+</html>

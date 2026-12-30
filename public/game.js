@@ -84,16 +84,17 @@
   let game;        // { n, start, par, ladder: [start, ...], done, gaveUp }
   let typed = "";  // letters typed into the active row
   let animateLast = false;
+  let clock;
 
   function newDaily() {
     const p = dailyPuzzle();
-    const saved = store.get("zainle-daily", null);
+    const saved = ZG.timed(store.get("zainle-daily", null));
     if (saved && saved.n === p.n) return saved;
-    return { ...p, ladder: [p.start], done: false, gaveUp: false };
+    return { ...p, ladder: [p.start], done: false, gaveUp: false, secs: 0 };
   }
   function newPractice() {
     const start = PRACTICE[Math.floor(Math.random() * PRACTICE.length)];
-    return { n: null, start, par: shortestPath(start).length - 1, ladder: [start], done: false, gaveUp: false };
+    return { n: null, start, par: shortestPath(start).length - 1, ladder: [start], done: false, gaveUp: false, secs: 0 };
   }
   const save = () => store.set(mode === "daily" ? "zainle-daily" : "zainle-practice", game);
   const current = () => game.ladder[game.ladder.length - 1];
@@ -156,7 +157,6 @@
     void r.offsetWidth;
     r.classList.add("shake");
   }
-  const modalOpen = () => !!document.querySelector("dialog[open]");
 
   // ---------- Input (Wordle-style) ----------
   function typeLetter(ch) {
@@ -220,7 +220,7 @@
       setTimeout(() => {
         const r = $("board").lastElementChild;
         if (r) r.classList.add("win");
-        toast(steps() <= game.par ? "Par! Perfect 🎉" : `Made it in ${steps()}!`, 2000);
+        toast((steps() <= game.par ? "Par! Perfect 🎉" : `Made it in ${steps()}`) + (game.untimed ? "" : ` · ${ZG.fmt(game.secs)}`), 2000);
         if (isBirthday()) confetti();
       }, 650);
       setTimeout(openStats, 2200);
@@ -253,6 +253,7 @@
       s.lastSolved = game.n;
       const over = Math.max(0, Math.min(steps() - game.par, 5));
       s.dist[over] = (s.dist[over] || 0) + 1;
+      if (!game.untimed && game.secs > 0) game.best = ZG.addTime(s, game.n, game.secs);
     } else {
       s.streak = 0;
     }
@@ -270,7 +271,7 @@
     const score = game.gaveUp ? "X" : `${steps()}/${game.par}`;
     const star = !game.gaveUp && steps() <= game.par ? " ⭐" : "";
     const grid = game.ladder.map((w) => [...w].map((c, i) => (c === TARGET[i] ? "🟩" : "⬛")).join(""));
-    return [`${head} ${score}${star}`, `${up(game.start)} → ZAIN`, "", ...grid, "", location.origin + "/zainle/"].join("\n");
+    return [`${head} ${score}${star}${game.gaveUp || game.untimed ? "" : ` ⏱ ${ZG.fmt(game.secs)}`}`, `${up(game.start)} → ZAIN`, "", ...grid, "", location.origin + "/zainle/"].join("\n");
   }
   // Only a solved puzzle can be shared (not in progress, not after "Show the answer").
   const canShare = () => game.done && !game.gaveUp && current() === TARGET;
@@ -290,6 +291,15 @@
     $("st-streak").textContent = s.streak;
     $("st-max").textContent = s.maxStreak;
 
+    const done = game.done && !game.gaveUp && !game.untimed;
+    $("st-time").textContent = done ? ZG.fmt(game.secs) : "–";
+    $("st-best").textContent = s.time ? ZG.fmt(s.time.best) : "–";
+    $("st-avg").textContent = s.time ? ZG.fmt(s.time.sum / s.time.n) : "–";
+    const next = ZG.nextGame("zainle");
+    $("next-game").innerHTML = "<a></a>";
+    $("next-game").firstChild.href = next ? next.href : "/";
+    $("next-game").firstChild.textContent = next ? `Up next: ${next.name} ›` : "All games ›";
+
     const dist = $("dist");
     dist.innerHTML = "";
     const max = Math.max(1, ...Object.values(s.dist));
@@ -306,7 +316,8 @@
     if (game.done) {
       const over = steps() - game.par;
       $("result-title").textContent = game.gaveUp ? "Here's the way" : over < 0 ? "Beat par!" : over === 0 ? "Perfect!" : "You reached ZAIN!";
-      $("result-sub").textContent = game.gaveUp ? "Better luck next time." : `${steps()} steps · par ${game.par}`;
+      $("result-sub").textContent = game.gaveUp ? "Better luck next time." : `${steps()} steps · par ${game.par}${game.untimed ? "" : ` · ${ZG.fmt(game.secs)}`}`;
+      $("new-best").classList.toggle("hidden", !game.best || game.gaveUp);
       const best = shortestPath(game.start);
       $("result-path").innerHTML =
         game.ladder.map(up).join(" → ") +
@@ -342,6 +353,7 @@
     typed = "";
     const stats = $("dlg-stats");
     if (stats.open) stats.close();
+    clock.reset();
     render();
     toast("A new word is here!", 2200);
   }
@@ -458,6 +470,7 @@
       game = saved && !saved.done ? saved : newPractice();
     }
     typed = "";
+    if (clock) clock.reset();
     render();
   }
 
@@ -475,7 +488,7 @@
   document.addEventListener("gesturestart", (e) => e.preventDefault());
   document.addEventListener("dblclick", (e) => e.preventDefault());
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || modalOpen()) return;
+    if (ZG.keyTaken(e)) return;
     if (e.key === "Enter") { e.preventDefault(); submit(); }
     else if (e.key === "Backspace") backspace();
     else if (/^[a-z]$/i.test(e.key)) typeLetter(e.key.toLowerCase());
@@ -489,7 +502,7 @@
   on("link-mode", () => setMode(mode === "daily" ? "practice" : "daily"));
   on("link-giveup", giveUp);
   on("btn-share", share);
-  on("btn-new", () => { game = newPractice(); save(); typed = ""; $("dlg-stats").close(); render(); });
+  on("btn-new", () => { game = newPractice(); save(); clock.reset(); typed = ""; $("dlg-stats").close(); render(); });
 
   // ---------- Light / dark mode ----------
   const darkQuery = matchMedia("(prefers-color-scheme: dark)");
@@ -506,7 +519,9 @@
 
   $("bday").addEventListener("click", () => confetti());
   buildKeyboard();
+  ZG.releaseFocus();
   setMode("daily");
+  clock = ZG.clock({ state: () => game, save });
   setInterval(tickCountdown, 1000);
   tickCountdown();
   armMidnightTimer();

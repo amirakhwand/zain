@@ -4,20 +4,20 @@
   const PIPS = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const TINTS = ["#f6d5d5", "#d7e9f7", "#dff2dc", "#fbe8c8", "#e6dcf7", "#d5f0ee", "#f7dcef", "#ecebd2", "#dfe3ea"];
   const TINTS_DARK = ["#5a3434", "#2f4a63", "#30502f", "#5c4826", "#45375f", "#2c5552", "#5a3550", "#4c4b2e", "#3a3f4a"];
-  let n, level = "easy", pz, state, selTray = -1, active = -1, size = 50, minR, minC;
+  let n, level = ZG.store.get("zg-domino-level", "easy"), pz, state, selTray = -1, active = -1, size = 50, minR, minC, clock;
   const cellSet = () => new Set(pz.cells);
 
   function load() {
-    n = ZG.dayIndex(D.launch) + 1;
+    n = ZG.puzzleNo(D);
     pz = D.days[(n - 1) % D.days.length][level];
     const all = ZG.store.get("zg-domino", null);
     const saved = all && all.n === n ? all : { n, easy: null, medium: null, hard: null };
     ZG.store.set("zg-domino", saved);
-    state = saved[level] || { placed: [], done: false, gaveUp: false };
+    state = ZG.timed(saved[level]) || { placed: [], done: false, gaveUp: false, secs: 0 };
     selTray = -1; active = -1;
     document.querySelector(".zg-title span").textContent = ZG.puzzleTitle(n) + " · " + level[0].toUpperCase() + level.slice(1);
     document.querySelectorAll("#levels button").forEach((b) => { b.classList.toggle("on", b.dataset.l === level); b.classList.toggle("solved", !!(saved[b.dataset.l] && saved[b.dataset.l].done && !saved[b.dataset.l].gaveUp)); });
-    layout(); render();
+    layout(); render(); if (clock) clock.reset();
   }
   function save() { const all = ZG.store.get("zg-domino", { n }); all.n = n; all[level] = state; ZG.store.set("zg-domino", all); }
 
@@ -124,6 +124,7 @@
     if (selTray < 0) { active = -1; render(); return ZG.toast("Pick a domino below first"); }
     const d = DIRS.find((dd) => fits(c, dd) && !occ.has(c + dd));
     if (d === undefined) return ZG.toast("No room for a domino there");
+    state.begun = true;
     state.placed.push({ d: selTray, a: c, b: c + d, flip: false });
     active = state.placed.length - 1; selTray = -1;
     save(); render(); check();
@@ -147,27 +148,30 @@
     if (Object.keys(v).length !== pz.cells.length) return;
     const bad = pz.regions.filter((g) => ruleState(g, v) === "bad");
     if (bad.length) return ZG.toast(`Board full, but ${bad.length} rule${bad.length > 1 ? "s aren't" : " isn't"} met`);
-    state.done = true; active = -1; save(); render();
-    ZG.stats.record("domino-" + level, n, true);
+    state.done = true; active = -1;
+    const s = ZG.stats.record("domino-" + level, n, true, ZG.timing(state));
+    state.best = !!s.newBest; save(); render(); clock.paint(); ZG.confetti();
     document.querySelector(`#levels [data-l="${level}"]`).classList.add("solved");
-    ZG.toast("Solved!", 2000);
+    ZG.toast(`Solved${ZG.inTime(state)}!`, 2000);
     setTimeout(showStats, 1400);
   }
 
   function showStats() {
     const s = ZG.stats.load("domino-" + level, n);
-    $("result").innerHTML = state.done ? `<h2>${state.gaveUp ? "Here's the solution" : "Solved!"}</h2><p>${level[0].toUpperCase() + level.slice(1)} board · Puzzle #${n}</p>${state.gaveUp ? "" : '<div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>'}` : "";
-    if (state.done && !state.gaveUp) $("share").onclick = () => ZG.share(`Domino #${n} · ${level} ✅\n${location.origin}/games/domino/`);
-    $("stats").innerHTML = ZG.statsHTML(s);
+    $("result").innerHTML = state.done ? `<h2>${state.gaveUp ? "Here's the solution" : "Solved!"}</h2><p>${level[0].toUpperCase() + level.slice(1)} board · Puzzle #${n}${state.gaveUp ? "" : ZG.inTime(state)}</p>${state.best ? '<span class="zg-best">New best time!</span>' : ""}${state.gaveUp ? "" : '<div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>'}` : "";
+    if (state.done && !state.gaveUp) $("share").onclick = () => ZG.share(`Domino #${n} · ${level} ✅${ZG.inTime(state)}\n${location.origin}/games/domino/`);
+    $("stats-title").textContent = `${level[0].toUpperCase() + level.slice(1)} statistics`;
+    $("stats").innerHTML = ZG.statsHTML(s, state);
     $("giveup").classList.toggle("hidden", state.done);
     ZG.open("dlg-stats");
   }
 
-  ZG.setup({ name: "Domino", helpKey: "zg-domino-help", stats: showStats });
-  document.querySelectorAll("#levels button").forEach((b) => (b.onclick = () => { level = b.dataset.l; load(); }));
+  ZG.setup({ id: "domino", name: "Domino", helpKey: "zg-domino-help", stats: showStats });
+  document.querySelectorAll("#levels button").forEach((b) => (b.onclick = () => { if (b.dataset.l === level) return; if (state.begun || state.secs) save(); level = b.dataset.l; ZG.store.set("zg-domino-level", level); load(); }));
   $("remove").onclick = () => { if (active >= 0) { state.placed.splice(active, 1); active = -1; save(); render(); } };
   $("clear").onclick = () => { state.placed = []; active = -1; selTray = -1; save(); render(); };
   $("giveup").onclick = () => {
+    if (state.done || !confirm("Show the solution? This ends this board as a loss.")) return;
     // map the stored solution onto tray indices
     const left = pz.tray.map((d, i) => i), placed = [];
     pz.solution.forEach(([a, b, va, vb]) => {
@@ -180,8 +184,9 @@
     save(); ZG.close("dlg-stats"); render();
   };
   window.addEventListener("resize", () => { if (pz) { layout(); render(); } });
+  clock = ZG.clock({ state: () => state, save });
   load();
-  ZG.onNewDay(D.launch, () => n - 1, load);
-  setInterval(() => ($("countdown").textContent = ZG.countdown()), 1000);
+  ZG.onNewDay(D, () => n, load);
+  ZG.tickCountdown(D);
   window.__domino = { get pz() { return pz; }, values, ruleState };
 })();

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Orbit · Zainle Games</title>
+  <meta name="description" content="Chain words across three rings until you've used all 12 letters. A new one every day.">
+  <meta property="og:title" content="Orbit · Zainle Games">
+  <meta property="og:description" content="Chain words across three rings until you've used all 12 letters.">
+  <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
+  <link rel="stylesheet" href="/games/common.css?v=2">
+  <style>
+    .o-word { min-height: 42px; font-size: 30px; font-weight: 800; letter-spacing: .08em; border-bottom: 3px solid var(--ink); padding: 0 18px; min-width: 220px; text-align: center; }
+    .o-word.ghost { color: var(--muted); }
+    .o-chain { font-weight: 700; margin: 4px 0; }
+    #chain { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 30px; }
+    #chain span { background: var(--accent-soft); border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+    #sky { width: min(100%, 50svh, 430px); aspect-ratio: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; flex: none; }
+    .o-sun { fill: var(--gold); }
+    .o-planet { cursor: pointer; transition: opacity .15s; }
+    .o-planet .disc { fill: var(--surface); stroke: var(--c); stroke-width: 3.5; }
+    .o-planet text { font-size: 19px; font-weight: 800; fill: var(--ink); }
+    .o-planet.used .disc { fill: var(--c); } .o-planet.used text { fill: #1a1a1f; }
+    .o-planet.last .disc { stroke: var(--ink); stroke-width: 4.5; }
+    .o-planet.off { opacity: .35; }
+    #paths polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    #paths .old { stroke: var(--tile-border); stroke-width: 4; } #paths .now { stroke: var(--accent); stroke-width: 5; }
+  </style>
+</head>
+<body>
+  <main class="zg-main">
+    <div class="zg-wrap">
+      <div class="o-word" id="word" aria-live="polite"></div>
+      <p class="zg-sub" id="left"></p>
+      <svg id="sky" viewBox="0 0 344 344" role="group" aria-label="Twelve letters on three rings"></svg>
+      <div id="chain" aria-label="Your words"></div>
+      <div class="zg-btns"><button class="zg-btn" id="restart">Restart</button><button class="zg-btn" id="del">Delete</button><button class="zg-btn primary" id="enter">Enter</button></div>
+    </div>
+  </main>
+
+  <dialog id="dlg-help">
+    <h2>How to play Orbit</h2>
+    <p>Use all 12 letters in as few words as you can.</p>
+    <ul>
+      <li>Every step must jump to a <b>different ring</b>. Two letters in a row can't come from the same one.</li>
+      <li>Each new word starts with the <b>last letter</b> of the word before.</li>
+      <li>Words need at least 3 letters, and letters can be used more than once.</li>
+      <li><b>Delete</b> on an empty word brings back the one before it.</li>
+    </ul>
+    <p class="zg-small">Every puzzle can be done in two words. The clock runs while the puzzle is on screen. Tap it to pause. A new Orbit comes out every day at midnight.</p>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <div class="zg-result" id="result"></div>
+    <h3>Statistics</h3>
+    <div id="stats"></div>
+    <h3>Words needed</h3>
+    <div id="dist"></div>
+    <p class="zg-countdown">Next Orbit in <b id="countdown">--:--:--</b></p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
+  <script src="/games/data/dictionary.js?v=1"></script>
+  <script src="/games/data/orbit.js?v=1"></script>
+  <script src="/games/orbit/orbit.js?v=1"></script>
+</body>
+</html>

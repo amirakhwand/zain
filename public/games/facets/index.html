@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Facets · Zainle Games</title>
+  <meta name="description" content="Match layered patterns to clear the board in one long chain. A new one every day.">
+  <meta property="og:title" content="Facets · Zainle Games">
+  <meta property="og:description" content="Match layered patterns to clear the board in one long chain.">
+  <meta property="og:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
+  <link rel="stylesheet" href="/games/common.css?v=2">
+  <style>
+    .f-top { display: flex; gap: 26px; justify-content: center; } .f-top div { text-align: center; font-size: 12px; color: var(--muted); } .f-top b { display: block; font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .f-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: min(100%, 56svh, 440px); }
+    .f-tile { aspect-ratio: 1; border: 0; padding: 0; border-radius: 9px; background: #f3efe6; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .12s; }
+    .f-tile svg { width: 100%; height: 100%; display: block; }
+    .f-tile.cur { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent); transform: scale(.95); z-index: 1; }
+    .f-tile.gone { visibility: hidden; } .f-tile.hit { animation: zg-pop .3s; }
+  </style>
+</head>
+<body>
+  <main class="zg-main">
+    <div class="zg-wrap">
+      <div class="f-top"><div><b id="chain">0</b>Chain</div><div><b id="best">0</b>Longest</div><div><b id="left">30</b>Tiles left</div></div>
+      <p class="zg-sub" id="say" aria-live="polite"></p>
+      <div class="f-grid" id="grid" role="group" aria-label="Pattern tiles"></div>
+    </div>
+  </main>
+
+  <dialog id="dlg-help">
+    <h2>How to play Facets</h2>
+    <p>Clear the board by matching patterns, one tile to the next.</p>
+    <ul>
+      <li>Every tile has up to three patterns: a <b>backdrop</b>, a <b>band</b> and a <b>gem</b> in the middle.</li>
+      <li>Tap a tile, then tap another that shares at least one pattern. Whatever they share disappears from both.</li>
+      <li>You carry on from the tile you just tapped. Once a tile is empty, jump to any tile you like.</li>
+      <li>Each match adds to your chain. A tile that doesn't match breaks it.</li>
+    </ul>
+    <p class="zg-small">There's always a next match, so a perfect unbroken chain is always possible. The clock runs while the board is on screen. Tap it to pause. A new board comes out every day at midnight.</p>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <div class="zg-result" id="result"></div>
+    <h3>Statistics</h3>
+    <div id="stats"></div>
+    <p class="zg-countdown">Next board in <b id="countdown">--:--:--</b></p>
+  </dialog>
+
+  <script src="/games/common.js?v=2"></script>
+  <script src="/games/facets/facets.js?v=1"></script>
+</body>
+</html>

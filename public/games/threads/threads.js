@@ -2,22 +2,22 @@
   "use strict";
   const D = ZG.threads, $ = (id) => document.getElementById(id);
   const R = D.rows, C = D.cols, KEY = "zg-threads", EXTRA = new Set(D.words.split(" "));
-  let n, day, state, path = [], dragging = false, moved = false, size = 50;
+  let n, day, state, path = [], dragging = false, moved = false, size = 50, clock, checking = false;
   const COLORS = ["var(--g3)", "var(--g2)", "var(--g1)", "var(--g4)"];
 
   const adj = (a, b) => a !== b && Math.abs(Math.floor(a / C) - Math.floor(b / C)) <= 1 && Math.abs((a % C) - (b % C)) <= 1;
   const wordOf = (p) => p.map((i) => day.grid[i]).join("");
 
   function load() {
-    n = ZG.dayIndex(D.launch) + 1;
+    n = ZG.puzzleNo(D);
     day = D.days[(n - 1) % D.days.length];
-    const saved = ZG.store.get(KEY, null);
-    state = saved && saved.n === n ? saved : { n, found: [], extras: [], hints: 0, hinted: null, done: false };
+    const saved = ZG.timed(ZG.store.get(KEY, null));
+    state = saved && saved.n === n ? saved : { n, found: [], extras: [], hints: 0, hinted: null, secs: 0, done: false };
     path = [];
     document.querySelector(".zg-title span").textContent = ZG.puzzleTitle(n);
     $("clue").textContent = day.clue;
     $("ntotal").textContent = day.words.length;
-    layout(); render();
+    layout(); render(); if (clock) clock.reset();
   }
   const save = () => ZG.store.set(KEY, state);
 
@@ -60,7 +60,7 @@
     $("meter").style.width = state.done ? "0" : ((state.extras.length % 3) / 3) * 100 + "%";
   }
 
-  function submit() {
+  async function submit() {
     const w = wordOf(path), p = path;
     path = [];
     if (w.length < 4) { if (w.length > 1) ZG.toast("Too short"); return render(); }
@@ -73,16 +73,25 @@
       save(); return render(w);
     }
     if (day.words.some((x) => x[0] === w)) { ZG.toast("Right word, different letters"); return render(); }
-    if (EXTRA.has(w.toLowerCase())) {
-      if (state.extras.includes(w)) ZG.toast("Already found");
-      else { state.extras.push(w); ZG.toast(state.extras.length % 3 === 0 ? "Hint unlocked!" : "Real word, not a theme word"); save(); }
-    } else { ZG.toast("Not in word list"); ZG.shake($("word")); }
     render();
+    if (state.extras.includes(w)) return ZG.toast("Already found");
+    const lower = w.toLowerCase(), s = state;
+    if (!EXTRA.has(lower)) { // not in the built-in list: ask Merriam-Webster
+      if (checking) return;
+      checking = true; const t = setTimeout(() => ZG.toast("Checking dictionary…", 4000), 250);
+      const ok = await ZG.inDictionary(lower); clearTimeout(t); checking = false;
+      if (state !== s || state.done) return;
+      if (!ok) { ZG.toast("Not in word list"); ZG.shake($("word")); return; }
+      EXTRA.add(lower);
+      if (state.extras.includes(w)) return;
+    }
+    state.extras.push(w); ZG.toast(state.extras.length % 3 === 0 ? "Hint unlocked!" : "Real word, not a theme word"); save(); render();
   }
 
   function finish() {
     state.done = true;
-    ZG.stats.record("threads", n, true, state.hints);
+    const s = ZG.stats.record("threads", n, true, { ...ZG.timing(state), bucket: state.hints });
+    state.best = !!s.newBest; clock.paint(); ZG.confetti();
     setTimeout(() => ZG.toast("Board complete!", 2000), 900);
     setTimeout(showStats, 2200);
   }
@@ -126,13 +135,13 @@
 
   function showStats() {
     const s = ZG.stats.load("threads", n);
-    $("result").innerHTML = state.done ? `<h2>Board complete!</h2><p>${day.clue}: ${day.words.map((x) => x[0]).join(", ")}</p><p class="zg-small">Hints used: ${state.hints}</p><div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>` : "";
-    if (state.done) $("share").onclick = () => ZG.share(`Threads #${n}\n"${day.clue}"\n${"🧵".repeat(day.words.length)}${state.hints ? " 💡" + state.hints : ""}\n${location.origin}/games/threads/`);
-    $("stats").innerHTML = ZG.statsHTML(s);
+    $("result").innerHTML = state.done ? `<h2>Board complete!</h2>${state.untimed ? "" : `<div class="big">${ZG.fmt(state.secs)}</div>`}${state.best ? '<span class="zg-best">New best time!</span>' : ""}<p>${day.clue}: ${day.words.map((x) => x[0]).join(", ")}</p><p class="zg-small">Hints used: ${state.hints}</p><div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>` : "";
+    if (state.done) $("share").onclick = () => ZG.share(`Threads #${n}${ZG.inTime(state)}\n"${day.clue}"\n${"🧵".repeat(day.words.length)}${state.hints ? " 💡" + state.hints : ""}\n${location.origin}/games/threads/`);
+    $("stats").innerHTML = ZG.statsHTML(s, state);
     ZG.open("dlg-stats");
   }
 
-  ZG.setup({ name: "Threads", helpKey: "zg-threads-help", stats: showStats });
+  ZG.setup({ id: "threads", name: "Threads", helpKey: "zg-threads-help", stats: showStats });
   const g = $("grid");
   g.addEventListener("pointerdown", down);
   window.addEventListener("pointermove", move);
@@ -145,8 +154,9 @@
     ZG.toast("Outlined one theme word");
   };
   window.addEventListener("resize", () => { if (day) { layout(); render(); } });
+  clock = ZG.clock({ state: () => state, save });
   load();
-  ZG.onNewDay(D.launch, () => n - 1, load);
-  setInterval(() => ($("countdown").textContent = ZG.countdown()), 1000);
+  ZG.onNewDay(D, () => n, load);
+  ZG.tickCountdown(D);
   window.__threads = { get day() { return day; }, get size() { return size; } };
 })();

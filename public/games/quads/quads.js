@@ -2,27 +2,27 @@
   "use strict";
   const D = ZG.quads, $ = (id) => document.getElementById(id);
   const KEY = "zg-quads", MAX = 4;
-  let n, puzzle, state, sel = new Set();
+  let n, puzzle, state, sel = new Set(), clock;
 
   function load() {
-    n = ZG.dayIndex(D.launch) + 1;
+    n = ZG.puzzleNo(D);
     puzzle = D.puzzles[D.order[(n - 1) % D.order.length]];
-    const saved = ZG.store.get(KEY, null);
+    const saved = ZG.timed(ZG.store.get(KEY, null));
     if (saved && saved.n === n) state = saved;
     else {
       const words = puzzle.flatMap((g) => g[1]);
       for (let i = words.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [words[i], words[j]] = [words[j], words[i]]; }
-      state = { n, order: words, solved: [], guesses: [], mistakes: 0, done: false, won: false };
+      state = { n, order: words, solved: [], guesses: [], mistakes: 0, secs: 0, done: false, won: false };
     }
     sel = new Set();
     document.querySelector(".zg-title span").textContent = ZG.puzzleTitle(n);
-    render();
+    render(); if (clock) clock.reset();
   }
   const save = () => ZG.store.set(KEY, state);
   const groupOf = (w) => puzzle.findIndex((g) => g[1].includes(w));
 
   function render() {
-    const grid = $("grid");
+    const grid = $("grid"), focused = grid.contains(document.activeElement) ? document.activeElement.textContent : null;
     grid.innerHTML = "";
     const shown = state.done ? [0, 1, 2, 3].sort((a, b) => (state.solved.includes(a) ? state.solved.indexOf(a) : 9 + a) - (state.solved.includes(b) ? state.solved.indexOf(b) : 9 + b)) : state.solved;
     shown.forEach((gi) => {
@@ -40,6 +40,7 @@
         b.textContent = w; b.setAttribute("aria-pressed", sel.has(w));
         b.onclick = () => { if (sel.has(w)) sel.delete(w); else if (sel.size < 4) sel.add(w); render(); };
         grid.append(b);
+        if (w === focused) b.focus();
       });
     }
     fit();
@@ -82,30 +83,33 @@
 
   function finish(won) {
     state.done = true; state.won = won; sel = new Set();
-    ZG.stats.record("quads", n, won);
+    const s = ZG.stats.record("quads", n, won, ZG.timing(state));
+    state.best = !!s.newBest; clock.paint();
+    if (won) ZG.confetti();
     setTimeout(() => ZG.toast(won ? (state.mistakes === 0 ? "Perfect!" : "Solved!") : "Next time!"), 300);
     setTimeout(showStats, 1600);
   }
 
   function shareText() {
     const sq = ["🟨", "🟩", "🟦", "🟪"];
-    return `Quads #${n}\n${state.guesses.map((g) => g.map((w) => sq[groupOf(w)]).join("")).join("\n")}\n${location.origin}/games/quads/`;
+    return `Quads #${n}${state.won ? ZG.inTime(state) : ""}\n${state.guesses.map((g) => g.map((w) => sq[groupOf(w)]).join("")).join("\n")}\n${location.origin}/games/quads/`;
   }
 
   function showStats() {
-    $("result").innerHTML = state.done ? `<h2>${state.won ? (state.mistakes === 0 ? "Perfect!" : "Solved!") : "So close"}</h2><p>${state.won ? `Mistakes: ${state.mistakes}` : "Here are the groups."}</p><div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>` : "";
+    $("result").innerHTML = state.done ? `<h2>${state.won ? (state.mistakes === 0 ? "Perfect!" : "Solved!") : "So close"}</h2><p>${state.won ? `Mistakes: ${state.mistakes}` : "Here are the groups."}</p>${state.best ? '<span class="zg-best">New best time!</span>' : ""}<div class="zg-btns"><button class="zg-btn primary" id="share">Share result</button></div>` : "";
     if (state.done) $("share").onclick = () => ZG.share(shareText());
-    $("stats").innerHTML = ZG.statsHTML(ZG.stats.load("quads", n));
+    $("stats").innerHTML = ZG.statsHTML(ZG.stats.load("quads", n), state.won ? state : null);
     ZG.open("dlg-stats");
   }
 
-  ZG.setup({ name: "Quads", helpKey: "zg-quads-help", stats: showStats });
+  ZG.setup({ id: "quads", name: "Quads", helpKey: "zg-quads-help", stats: showStats });
   $("submit").onclick = submit;
   $("deselect").onclick = () => { sel = new Set(); render(); };
   $("shuffle").onclick = () => { const o = state.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } save(); render(); };
   $("results").onclick = showStats;
+  clock = ZG.clock({ state: () => state, save });
   load();
-  ZG.onNewDay(D.launch, () => n - 1, load);
-  setInterval(() => ($("countdown").textContent = ZG.countdown()), 1000);
+  ZG.onNewDay(D, () => n, load);
+  ZG.tickCountdown(D);
   window.__quads = { get puzzle() { return puzzle; } };
 })();

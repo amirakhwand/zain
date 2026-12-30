@@ -321,3 +321,20 @@ a { color: inherit; }
   .links { gap: 7px; font-size: 12px; }
   .title { font-size: 15px; }
 }
+
+/* Clock and speed stats (shared behavior in /games/common.js) */
+.title { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.zg-clock { border: 0; background: transparent; padding: 1px 8px; border-radius: 6px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.zg-clock:not(:disabled):hover { background: var(--line); }
+.zg-clock:disabled { cursor: default; }
+.stats.three { grid-template-columns: repeat(3, 1fr); }
+.stats.three b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.zg-best { display: inline-block; background: #d9a520; color: #1a1a1f; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 800; margin-bottom: 10px; }
+.zg-next { text-align: center; margin: 14px 0 0; font-weight: 700; }
+.zg-next a { color: var(--green); text-decoration: none; }
+.zg-pause { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); width: min(400px, calc(100% - 32px)); padding: 24px 22px; text-align: center; }
+.zg-pause::backdrop { background: var(--bg); }
+.zg-pause h2 { margin: 0 0 8px; font-size: 22px; }
+.zg-btn { border: 0; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 10px 22px; font-weight: 700; }
+.zg-check { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
