@@ -22,7 +22,10 @@ and speed, have light and dark mode, and share a spoiler-free result.
 | **Domino** | `/games/domino/` | Place dominoes so every region's rule holds | 365 days × 3, one answer each |
 | **Facets** | `/games/facets/` | Match layered patterns in one long chain | Endless (made from the date) |
 
-After its last puzzle, a schedule starts again from the first one. All of these
+After its last puzzle, a game tells players there's nothing new left (a banner in
+the game and a label on the landing page) and replays its puzzles from the first
+one. If you add puzzles, update that game's `total` in `ZG.GAMES`
+(`public/games/common.js`); `npm test` fails if they don't match. All of these
 are original games with their own names, words, clues and art.
 
 ### Speed

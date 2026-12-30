@@ -355,7 +355,8 @@
     if (stats.open) stats.close();
     clock.reset();
     render();
-    toast("A new word is here!", 2200);
+    ZG.endNote("zainle");
+    toast(ZG.repeatOf(ZG.GAMES[0]) ? "Today's word is here!" : "A new word is here!", 2200);
   }
 
   // ---------- Birthday ----------
@@ -520,6 +521,7 @@
   $("bday").addEventListener("click", () => confetti());
   buildKeyboard();
   ZG.releaseFocus();
+  ZG.endNote("zainle");
   setMode("daily");
   clock = ZG.clock({ state: () => game, save });
   setInterval(tickCountdown, 1000);

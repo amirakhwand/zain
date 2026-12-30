@@ -24,6 +24,8 @@
   ZG.puzzleNo = (D, d) => Math.floor(ZG.dayIndex(D.launch, d) / (D.period || 1)) + 1;
 
   // Every game on the site: used by the hub, the stats table and "Up next".
+  // total = how many different puzzles it has (npm test checks these); games
+  // without one make a new puzzle from the date and never run out.
   // status(saved) describes today's saved progress as [text, "done"|"prog"].
   const FIRST = "2026-11-21", SECOND = "2026-12-29";
   const solved = (s) => ["Solved" + (s.secs && !s.untimed ? ` in ${ZG.fmt(s.secs)}` : "") + " ✓", "done"];
@@ -34,23 +36,37 @@
   };
   const LV = ["easy", "medium", "hard"], lvStats = (id) => LV.map((l) => [`${id}-${l}`, l[0].toUpperCase() + l.slice(1)]);
   ZG.GAMES = [
-    { id: "zainle", name: "Zainle", href: "/zainle/", launch: "2026-11-05", key: "zainle-daily", status: (s) => (s.done ? (s.gaveUp ? ["Answer shown", "prog"] : solved(s)) : s.ladder && s.ladder.length > 1 ? ["Continue", "prog"] : null) },
-    { id: "mini", name: "Mini", href: "/games/mini/", launch: FIRST, status: cross },
-    { id: "midi", name: "Midi", href: "/games/midi/", launch: SECOND, status: cross },
-    { id: "maxi", name: "Maxi", href: "/games/maxi/", launch: SECOND, status: cross },
-    { id: "mega", name: "Mega", href: "/games/mega/", launch: "2026-12-27", period: 7, status: cross },
-    { id: "acrostic", name: "Acrostic", href: "/games/acrostic/", launch: SECOND, status: cross },
-    { id: "quads", name: "Quads", href: "/games/quads/", launch: FIRST, status: (s) => (s.done ? (s.won ? solved(s) : ["Groups shown", "prog"]) : s.guesses.length ? [`${s.solved.length} of 4 groups`, "prog"] : null) },
-    { id: "threads", name: "Threads", href: "/games/threads/", launch: FIRST, status: (s) => (s.done ? solved(s) : s.found.length ? [`${s.found.length} word${s.found.length > 1 ? "s" : ""} found`, "prog"] : null) },
-    { id: "comb", name: "Comb", href: "/games/comb/", launch: FIRST, status: (s) => (!s.found.length ? null : s.top ? [`${s.found.length} words ✓`, "done"] : [`${s.found.length} word${s.found.length > 1 ? "s" : ""} found`, "prog"]) },
-    { id: "orbit", name: "Orbit", href: "/games/orbit/", launch: SECOND, status: (s) => (s.done ? solved(s) : s.words.length ? ["Continue", "prog"] : null) },
+    { id: "zainle", name: "Zainle", total: 1460, href: "/zainle/", launch: "2026-11-05", key: "zainle-daily", status: (s) => (s.done ? (s.gaveUp ? ["Answer shown", "prog"] : solved(s)) : s.ladder && s.ladder.length > 1 ? ["Continue", "prog"] : null) },
+    { id: "mini", name: "Mini", total: 120, href: "/games/mini/", launch: FIRST, status: cross },
+    { id: "midi", name: "Midi", total: 365, href: "/games/midi/", launch: SECOND, status: cross },
+    { id: "maxi", name: "Maxi", total: 180, href: "/games/maxi/", launch: SECOND, status: cross },
+    { id: "mega", name: "Mega", total: 60, href: "/games/mega/", launch: "2026-12-27", period: 7, status: cross },
+    { id: "acrostic", name: "Acrostic", total: 69, href: "/games/acrostic/", launch: SECOND, status: cross },
+    { id: "quads", name: "Quads", total: 120, href: "/games/quads/", launch: FIRST, status: (s) => (s.done ? (s.won ? solved(s) : ["Groups shown", "prog"]) : s.guesses.length ? [`${s.solved.length} of 4 groups`, "prog"] : null) },
+    { id: "threads", name: "Threads", total: 730, href: "/games/threads/", launch: FIRST, status: (s) => (s.done ? solved(s) : s.found.length ? [`${s.found.length} word${s.found.length > 1 ? "s" : ""} found`, "prog"] : null) },
+    { id: "comb", name: "Comb", total: 730, href: "/games/comb/", launch: FIRST, status: (s) => (!s.found.length ? null : s.top ? [`${s.found.length} words ✓`, "done"] : [`${s.found.length} word${s.found.length > 1 ? "s" : ""} found`, "prog"]) },
+    { id: "orbit", name: "Orbit", total: 365, href: "/games/orbit/", launch: SECOND, status: (s) => (s.done ? solved(s) : s.words.length ? ["Continue", "prog"] : null) },
     { id: "duel", name: "Duel", href: "/games/duel/", launch: SECOND, status: (s) => (s.done ? (s.won ? ["You won ✓", "done"] : ["Finished", "prog"]) : s.moves && s.moves.length ? ["Continue", "prog"] : null) },
-    { id: "sudoku", name: "Sudoku", href: "/games/sudoku/", launch: SECOND, status: levels(LV), stats: lvStats("sudoku") },
-    { id: "domino", name: "Domino", href: "/games/domino/", launch: FIRST, status: levels(LV), stats: lvStats("domino") },
+    { id: "sudoku", name: "Sudoku", total: 365, href: "/games/sudoku/", launch: SECOND, status: levels(LV), stats: lvStats("sudoku") },
+    { id: "domino", name: "Domino", total: 365, href: "/games/domino/", launch: FIRST, status: levels(LV), stats: lvStats("domino") },
     { id: "facets", name: "Facets", href: "/games/facets/", launch: SECOND, status: (s) => (s.done ? solved(s) : s.moves ? ["Continue", "prog"] : null) },
   ];
   ZG.statusOf = (g) => {
     try { const s = ZG.store.get(g.key || "zg-" + g.id, null); return (s && s.n === ZG.puzzleNo(g) && g.status(s)) || ["Play", ""]; } catch { return ["Play", ""]; }
+  };
+
+  // When a schedule has run out, puzzles repeat from #1. Returns the number of
+  // the original puzzle being repeated, or 0 while they're still new.
+  ZG.repeatOf = (g) => { const n = ZG.puzzleNo(g); return g.total && n > g.total ? ((n - 1) % g.total) + 1 : 0; };
+  // Banner under the header once a game has no new puzzles left.
+  ZG.endNote = (id) => {
+    const old = document.getElementById("zg-end"); if (old) old.remove();
+    const g = ZG.GAMES.find((x) => x.id === id), k = g ? ZG.repeatOf(g) : 0; if (!k) return;
+    const d = document.createElement("div"); d.id = "zg-end"; d.className = "zg-end"; d.setAttribute("role", "status");
+    d.innerHTML = "<b></b> <span></span>";
+    d.firstChild.textContent = id === "zainle" ? "There are no more new words." : `There are no more new ${g.name} puzzles.`;
+    d.lastChild.textContent = `You've reached the end! This is a replay of #${k}.`;
+    document.querySelector("header").after(d);
   };
 
   // 75 -> "1:15", 3725 -> "1:02:05"
@@ -104,6 +120,7 @@
     const dark = matchMedia("(prefers-color-scheme: dark)");
     const isDark = () => (document.documentElement.dataset.theme || (dark.matches ? "dark" : "light")) === "dark";
     $("#zg-btn-theme").onclick = () => { const n = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = n; ZG.store.set("zainle-theme", n); };
+    ZG.id = opts.id; ZG.endNote(ZG.id);
     ZG.releaseFocus();
     const stats = $("#dlg-stats");
     if (stats) {
@@ -201,7 +218,9 @@
     const check = () => {
       if (ZG.puzzleNo(D) === current()) return;
       document.querySelectorAll("dialog[open]").forEach((d) => d.close()); // yesterday's results
-      cb(); ZG.toast("A new puzzle is here!", 2200);
+      cb(); ZG.endNote(ZG.id);
+      const g = ZG.GAMES.find((x) => x.id === ZG.id);
+      ZG.toast(g && ZG.repeatOf(g) ? "Today's puzzle is here!" : "A new puzzle is here!", 2200);
     };
     setInterval(check, 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });

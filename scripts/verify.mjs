@@ -133,6 +133,13 @@ done("Domino", `${ZG.domino.days.length} days x 3`);
   done("Duel", `6 full test games (${totals.join(", ")})`);
 }
 
+// ---- "No more new puzzles" starts on the right day ------------------------
+{
+  const src = readFileSync(new URL("../public/games/common.js", import.meta.url), "utf8");
+  const real = { zainle: ctx.window.ZAIN_PUZZLES.days, mini: ZG.mini.order, quads: ZG.quads.order, midi: ZG.midi.grids, maxi: ZG.maxi.grids, mega: ZG.mega.grids, acrostic: ZG.acrostic.puzzles, threads: ZG.threads.days, comb: ZG.comb.days, orbit: ZG.orbit.days, sudoku: ZG.sudoku.days, domino: ZG.domino.days };
+  for (const [g, list] of Object.entries(real)) { const m = src.match(new RegExp(`id: "${g}", name: "\\w+", total: (\\d+)`)); ok(m && +m[1] === list.length, `${g}: total in ZG.GAMES is ${m && m[1]}, but there are ${list.length} puzzles`); }
+}
+
 // ---- Pages: every file a page asks for exists -----------------------------
 for (const g of ["", "zainle/", ...["mini", "midi", "maxi", "mega", "acrostic", "quads", "threads", "comb", "orbit", "duel", "sudoku", "domino", "facets"].map((x) => `games/${x}/`)]) {
   const html = readFileSync(new URL(`../public/${g}index.html`, import.meta.url), "utf8");

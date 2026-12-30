@@ -18,7 +18,7 @@
   <meta name="twitter:image" content="https://zainle.amirakhwand.workers.dev/og-image.png">
   <meta name="apple-mobile-web-app-title" content="Zainle">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%233f9f62'/><text x='50' y='72' font-size='64' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='white'>Z</text></svg>">
-  <link rel="stylesheet" href="/games/common.css?v=2">
+  <link rel="stylesheet" href="/games/common.css?v=3">
   <style>
     body { overflow: auto; height: auto; min-height: 100dvh; display: block; }
     .hub { max-width: 980px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -33,6 +33,7 @@
     .hub-sec { margin: 28px 0 12px; font-size: 20px; }
     .hub-stats { width: min(640px, calc(100% - 24px)); } .hub-table { overflow-x: auto; }
     .hub-stats table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .hub-stats th, .hub-stats td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .hub-stats th:first-child { text-align: left; } .hub-stats thead th { font-size: 12px; color: var(--muted); } .hub-stats td[colspan] { text-align: left; white-space: normal; }
+    .over { display: block; margin-top: 7px; font-size: 13px; font-weight: 700; color: var(--accent); }
     .hub-date { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
     .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
     .card { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; transition: transform .12s, box-shadow .12s, border-color .12s; min-width: 0; }
@@ -154,7 +155,7 @@
     <p class="zg-small">Times count wins without check, reveal or hints from the menu. Stats are saved only in this browser.</p>
   </dialog>
 
-  <script src="/games/common.js?v=2"></script>
+  <script src="/games/common.js?v=3"></script>
   <script>
     (() => {
       const $ = (id) => document.getElementById(id), S = ZG.store;
@@ -164,6 +165,8 @@
         ZG.GAMES.forEach((g) => {
           const [text, cls] = ZG.statusOf(g), p = document.querySelector(`[data-game="${g.id}"] [data-status]`);
           p.textContent = text; p.className = "pill" + (cls ? " " + cls : ""); if (cls === "done") done++;
+          const over = ZG.repeatOf(g), box = p.parentNode; let note = box.querySelector(".over");
+          if (over && !note) { note = document.createElement("span"); note.className = "over"; note.textContent = g.id === "zainle" ? "No more new words" : "No more new puzzles"; box.append(note); } else if (!over && note) note.remove();
         });
         $("count").textContent = done === ZG.GAMES.length ? "All done. See you tomorrow!" : `${done} of ${ZG.GAMES.length} finished`;
         $("meter").style.width = (done / ZG.GAMES.length) * 100 + "%";
